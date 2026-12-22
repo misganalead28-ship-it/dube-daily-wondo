@@ -146,7 +146,7 @@ h2,h2.pt{color:#0B5B3E;font-weight:700}
 .stats b{color:#C25E00}.tile b{color:#0B5B3E}
 .dt td b{color:#0B5B3E}.dt th{color:#6C7A8C}
 .mu{color:#5E6B7C}
-.st{margin-left:12px;font:700 10px "Plus Jakarta Sans",sans-serif;font-style:normal;letter-spacing:.14em;color:#8A93A0}.st.on{color:#16905C}
+.st{display:block;margin:6px 0 0;font:700 10px "Plus Jakarta Sans",sans-serif;font-style:normal;letter-spacing:.14em;color:#8A93A0}.st.on{color:#16905C}
 </style>
 </head>
 <body>
@@ -367,7 +367,7 @@ function put(k,it){wq[k]=it;if(wb[k])return;wb[k]=1;(async()=>{while(wq[k]){cons
 const banner=()=>mode=="local"?'<div class="msg" style="margin-top:0;margin-bottom:14px">የማሳያ ሁነታ፦ ዳታው ከሌሎች ስልኮች ጋር አይጋራም።</div>':ui.err?`<div class="msg" style="margin-top:0;margin-bottom:14px">${ui.err}</div>`:"";
 function render(remote){
  if(document.documentElement)document.documentElement.setAttribute("data-role",role);
- {const e=$("#st");if(e){const on=!!DB&&mode=="live";e.textContent=on?"● LIVE":"○ LOCAL";e.className="st"+(on?" on":"")}}
+ {const e=$("#st");if(e){const on=!!DB&&mode=="live";e.textContent=on?"● LIVE":"○ LOCAL"+(ui.why?" · "+ui.why:"");e.className="st"+(on?" on":"")}}
  const keep={};let fid=null,sel=null;
  if(remote&&document.querySelectorAll){document.querySelectorAll("#app [id]").forEach(e=>{if("value" in e)keep[e.id]=e.value});const a=document.activeElement;if(a&&a.id){fid=a.id;sel=[a.selectionStart,a.selectionEnd]}}
  $("#nav").innerHTML=Object.entries(roles).map(([k,v])=>`<button class="${k==role?"on":""}" onclick="setRole('${k}')">${ic(NAVIC[k],20)}<span>${v}</span></button>`).join("");
@@ -382,7 +382,7 @@ function render(remote){
 async function init(){
  try{Object.assign(who,JSON.parse(localStorage.getItem("dd_who")||"{}"))}catch(e){}
  render();let db=null;
- try{db=await Promise.race([claude.use("db"),new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){}
+ try{if(typeof claude==="undefined")throw new Error(window.FIREBASE_CONFIG===undefined?"firebase-config.js አልተገኘም":"config ባዶ ነው (null)");db=await Promise.race([claude.use("db"),new Promise(r=>setTimeout(()=>r(null),10000))]);if(!db)ui.why="ጊዜ አልፏል"}catch(e){ui.why=String(e&&e.message||e).slice(0,70)}
  if(!db){mode="local";let L={};try{L=JSON.parse(localStorage.getItem("dd_local")||"{}")}catch(e){}for(const c of COLS)S[c]=Array.isArray(L[c])?L[c]:JSON.parse(JSON.stringify(SEED[c]||[]));render();return}
  DB=db;const got={};
  for(const c of COLS)db.collection(c).onSnapshot(snap=>{
